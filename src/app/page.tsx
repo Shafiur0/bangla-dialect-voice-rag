@@ -360,39 +360,39 @@ export default function Home() {
       <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-purple-900/10 blur-[120px] pointer-events-none" />
 
       {/* Navigation Header */}
-      <header className="sticky top-0 z-50 flex items-center justify-between w-full px-4 py-4 md:px-8 glass-nav">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 shadow-lg shadow-indigo-500/20">
-            <Bot className="w-5 h-5 text-white" />
+      <header className="sticky top-0 z-50 flex items-center justify-between w-full px-3 py-3 md:px-8 md:py-4 glass-nav">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <div className="flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 shadow-lg shadow-indigo-500/20 shrink-0">
+            <Bot className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-indigo-200 via-purple-100 to-pink-200">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <h1 className="text-sm sm:text-lg font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-indigo-200 via-purple-100 to-pink-200 truncate">
                 DialectSathi
               </h1>
-              <span className="px-2 py-0.5 text-[10px] font-semibold text-indigo-300 rounded-full bg-indigo-500/10 border border-indigo-500/25">
+              <span className="px-1.5 py-0.5 text-[9px] sm:text-[10px] font-semibold text-indigo-300 rounded-full bg-indigo-500/10 border border-indigo-500/25 shrink-0">
                 Phase 3
               </span>
             </div>
-            <p className="text-[11px] text-slate-400 flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
+            <p className="text-[9px] sm:text-[11px] text-slate-400 flex items-center gap-1 sm:gap-1.5 truncate mt-0.5">
+              <span className="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-green-500 animate-pulse shrink-0" />
               উপভাষা-সচেতন ও ভয়েস চ্যাট
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           {/* Auto-Send Voice Toggle Button */}
           <button
             onClick={() => setAutoSendVoice(!autoSendVoice)}
-            className={`flex items-center gap-1.5 px-3 py-2 text-xs font-semibold transition-all duration-200 rounded-lg border ${
+            className={`flex items-center gap-1.5 p-2 sm:px-3 sm:py-2 text-xs font-semibold transition-all duration-200 rounded-lg border ${
               autoSendVoice
                 ? "bg-purple-500/10 border-purple-500/35 text-purple-300"
                 : "bg-transparent border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-800/40"
             }`}
-            title="অন থাকলে ভয়েস রেকর্ড শেষ হওয়া মাত্রই স্বয়ংক্রিয়ভাবে মেসেজ চলে যাবে। অফ থাকলে ভুল হলে এডিট করে সেন্ড করতে পারবেন।"
+            title="অন থাকলে ভয়েস রেকর্ড শেষ হওয়া মাত্রই চ্যাটে চলে যাবে"
           >
-            <Mic className="w-4 h-4" />
+            <Mic className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             <span className="hidden sm:inline">
               অটো-সেন্ড: {autoSendVoice ? "অন" : "অফ"}
             </span>
@@ -404,7 +404,7 @@ export default function Home() {
               if (autoSpeak) stopSpeaking();
               setAutoSpeak(!autoSpeak);
             }}
-            className={`flex items-center gap-1.5 px-3 py-2 text-xs font-semibold transition-all duration-200 rounded-lg border ${
+            className={`flex items-center gap-1.5 p-2 sm:px-3 sm:py-2 text-xs font-semibold transition-all duration-200 rounded-lg border ${
               autoSpeak
                 ? "bg-indigo-500/10 border-indigo-500/35 text-indigo-300"
                 : "bg-transparent border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-800/40"
@@ -412,9 +412,9 @@ export default function Home() {
             title="অন করলে এআই এর প্রতিটি উত্তর স্বয়ংক্রিয়ভাবে পড়া হবে"
           >
             {autoSpeak ? (
-              <Volume2 className="w-4 h-4 animate-bounce" />
+              <Volume2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-bounce" />
             ) : (
-              <VolumeX className="w-4 h-4" />
+              <VolumeX className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             )}
             <span className="hidden sm:inline">
               অডিও প্লে: {autoSpeak ? "অন" : "অফ"}
@@ -424,10 +424,10 @@ export default function Home() {
           {messages.length > 0 && (
             <button
               onClick={clearChat}
-              className="flex items-center gap-2 px-3 py-2 text-xs font-medium transition-all duration-200 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10 border border-transparent hover:border-red-500/20"
+              className="flex items-center gap-1.5 p-2 sm:px-3 sm:py-2 text-xs font-medium transition-all duration-200 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10 border border-transparent hover:border-red-500/20"
               title="চ্যাট পরিষ্কার করুন"
             >
-              <Trash2 className="w-4 h-4" />
+              <Trash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span className="hidden sm:inline">মুছে ফেলুন</span>
             </button>
           )}
