@@ -116,7 +116,7 @@ export default function Home() {
     if (!textToSend || isLoading) return;
 
     setError(null);
-    if (!customText) setInput("");
+    setInput("");
     setVoiceTranscript(""); // Reset live recording overlay transcript
 
     // Stop speaking active voices on submit
