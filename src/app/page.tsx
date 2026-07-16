@@ -606,16 +606,18 @@ export default function Home() {
       <footer className="sticky bottom-0 z-40 w-full px-4 pb-3 md:pb-6 pt-2 bg-gradient-to-t from-slate-950 via-slate-950 to-transparent">
         <div className="max-w-3xl mx-auto">
           {/* Smartphone-centric active recording overlay waves */}
-          {isListening && (
+          {(isListening || voiceTranscript) && (
             <div className="flex flex-col items-center justify-center gap-2.5 p-4 mb-2.5 bg-indigo-500/10 border border-indigo-500/20 backdrop-blur-md rounded-2xl shadow-xl shadow-indigo-500/5 transition-all duration-300">
-              <div className="flex items-center gap-1.5 justify-center">
-                <span className="w-1 h-3 bg-indigo-400 rounded-full animate-bounce [animation-delay:-0.4s]" />
-                <span className="w-1 h-5 bg-indigo-500 rounded-full animate-bounce [animation-delay:-0.2s]" />
-                <span className="w-1 h-4 bg-indigo-400 rounded-full animate-bounce [animation-delay:-0.3s]" />
-                <span className="w-1 h-6 bg-indigo-500 rounded-full animate-bounce [animation-delay:-0.1s]" />
-                <span className="w-1 h-3 bg-indigo-400 rounded-full animate-bounce" />
-                <span className="text-xs font-semibold text-indigo-300 ml-1.5 animate-pulse">আমি শুনছি, বলুন...</span>
-              </div>
+              {isListening && (
+                <div className="flex items-center gap-1.5 justify-center">
+                  <span className="w-1 h-3 bg-indigo-400 rounded-full animate-bounce [animation-delay:-0.4s]" />
+                  <span className="w-1 h-5 bg-indigo-500 rounded-full animate-bounce [animation-delay:-0.2s]" />
+                  <span className="w-1 h-4 bg-indigo-400 rounded-full animate-bounce [animation-delay:-0.3s]" />
+                  <span className="w-1 h-6 bg-indigo-500 rounded-full animate-bounce [animation-delay:-0.1s]" />
+                  <span className="w-1 h-3 bg-indigo-400 rounded-full animate-bounce" />
+                  <span className="text-xs font-semibold text-indigo-300 ml-1.5 animate-pulse">আমি শুনছি, বলুন...</span>
+                </div>
+              )}
               {voiceTranscript && (
                 <div className="text-sm font-medium text-slate-100 bg-slate-900/60 py-1.5 px-3.5 rounded-xl border border-slate-800/80 max-w-full text-center animate-fade-in break-words italic">
                   “{voiceTranscript}”
