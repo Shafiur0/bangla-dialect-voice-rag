@@ -74,6 +74,7 @@ export default function Home() {
   const [autoSpeak, setAutoSpeak] = useState(false);
   const [currentlySpeakingId, setCurrentlySpeakingId] = useState<string | null>(null);
   const [autoSendVoice, setAutoSendVoice] = useState(true);
+  const [voiceTranscript, setVoiceTranscript] = useState("");
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -116,6 +117,7 @@ export default function Home() {
 
     setError(null);
     if (!customText) setInput("");
+    setVoiceTranscript(""); // Reset live recording overlay transcript
 
     // Stop speaking active voices on submit
     stopSpeaking();
@@ -201,6 +203,7 @@ export default function Home() {
         }
       }
       setIsListening(false);
+      setVoiceTranscript(""); // Clear overlay transcript
       return;
     }
 
@@ -219,11 +222,12 @@ export default function Home() {
       try {
         const recog = new SpeechRecognition();
         recog.continuous = false;
-        recog.interimResults = false;
+        recog.interimResults = true; // Enable live real-time typing preview
         recog.lang = "bn-BD";
 
         recog.onstart = () => {
           setIsListening(true);
+          setVoiceTranscript(""); // Clear previous transcript
         };
 
         recog.onend = () => {
@@ -248,10 +252,12 @@ export default function Home() {
         recog.onresult = (event: SpeechRecognitionEvent) => {
           let interimTranscript = "";
           let finalTranscript = "";
+          let isFinal = false;
 
           for (let i = event.resultIndex; i < event.results.length; ++i) {
             if (event.results[i].isFinal) {
               finalTranscript += event.results[i][0].transcript;
+              isFinal = true;
             } else {
               interimTranscript += event.results[i][0].transcript;
             }
@@ -259,8 +265,11 @@ export default function Home() {
 
           const transcript = (finalTranscript || interimTranscript).trim();
           if (transcript) {
+            setVoiceTranscript(transcript); // Set live visual feedback state
             setInput(transcript);
-            if (autoSendVoiceRef.current && handleSendRef.current) {
+            
+            // Auto-send ONLY when the result is marked final
+            if (isFinal && autoSendVoiceRef.current && handleSendRef.current) {
               handleSendRef.current(undefined, transcript);
             }
           }
@@ -598,13 +607,20 @@ export default function Home() {
         <div className="max-w-3xl mx-auto">
           {/* Smartphone-centric active recording overlay waves */}
           {isListening && (
-            <div className="flex items-center justify-center gap-1.5 py-2.5 mb-2.5 bg-red-500/10 border border-red-500/20 rounded-xl">
-              <span className="w-1 h-3 bg-red-400 rounded-full animate-bounce [animation-delay:-0.4s]" />
-              <span className="w-1 h-5 bg-red-500 rounded-full animate-bounce [animation-delay:-0.2s]" />
-              <span className="w-1 h-4 bg-red-400 rounded-full animate-bounce [animation-delay:-0.3s]" />
-              <span className="w-1 h-6 bg-red-500 rounded-full animate-bounce [animation-delay:-0.1s]" />
-              <span className="w-1 h-3 bg-red-400 rounded-full animate-bounce" />
-              <span className="text-xs font-semibold text-red-300 ml-1.5 animate-pulse">আমি শুনছি, বলুন...</span>
+            <div className="flex flex-col items-center justify-center gap-2.5 p-4 mb-2.5 bg-indigo-500/10 border border-indigo-500/20 backdrop-blur-md rounded-2xl shadow-xl shadow-indigo-500/5 transition-all duration-300">
+              <div className="flex items-center gap-1.5 justify-center">
+                <span className="w-1 h-3 bg-indigo-400 rounded-full animate-bounce [animation-delay:-0.4s]" />
+                <span className="w-1 h-5 bg-indigo-500 rounded-full animate-bounce [animation-delay:-0.2s]" />
+                <span className="w-1 h-4 bg-indigo-400 rounded-full animate-bounce [animation-delay:-0.3s]" />
+                <span className="w-1 h-6 bg-indigo-500 rounded-full animate-bounce [animation-delay:-0.1s]" />
+                <span className="w-1 h-3 bg-indigo-400 rounded-full animate-bounce" />
+                <span className="text-xs font-semibold text-indigo-300 ml-1.5 animate-pulse">আমি শুনছি, বলুন...</span>
+              </div>
+              {voiceTranscript && (
+                <div className="text-sm font-medium text-slate-100 bg-slate-900/60 py-1.5 px-3.5 rounded-xl border border-slate-800/80 max-w-full text-center animate-fade-in break-words italic">
+                  “{voiceTranscript}”
+                </div>
+              )}
             </div>
           )}
           <form
