@@ -370,7 +370,7 @@ export default function Home() {
               <h1 className="text-sm sm:text-lg font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-indigo-200 via-purple-100 to-pink-200 truncate">
                 DialectSathi
               </h1>
-              <span className="px-1.5 py-0.5 text-[9px] sm:text-[10px] font-semibold text-indigo-300 rounded-full bg-indigo-500/10 border border-indigo-500/25 shrink-0">
+              <span className="hidden sm:inline-flex px-1.5 py-0.5 text-[9px] sm:text-[10px] font-semibold text-indigo-300 rounded-full bg-indigo-500/10 border border-indigo-500/25 shrink-0">
                 Phase 3
               </span>
             </div>
