@@ -18,6 +18,19 @@ import {
 } from "lucide-react";
 
 // SpeechRecognition interfaces for TypeScript strict checking
+interface SpeechRecognitionEvent {
+  resultIndex: number;
+  results: {
+    length: number;
+    [index: number]: {
+      isFinal: boolean;
+      [index: number]: {
+        transcript: string;
+      };
+    };
+  };
+}
+
 interface SpeechRecognitionInstance {
   continuous: boolean;
   interimResults: boolean;
@@ -25,7 +38,7 @@ interface SpeechRecognitionInstance {
   onstart: () => void;
   onend: () => void;
   onerror: (event: { error: string }) => void;
-  onresult: (event: { results: Array<Array<{ transcript: string }>> }) => void;
+  onresult: (event: SpeechRecognitionEvent) => void;
   start: () => void;
   stop: () => void;
 }
@@ -92,46 +105,8 @@ export default function Home() {
     };
   }, []);
 
-  // Initialize Speech Recognition
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const SpeechRecognition =
-        window.SpeechRecognition || window.webkitSpeechRecognition;
-      
-      if (SpeechRecognition) {
-        const recog = new SpeechRecognition();
-        recog.continuous = false;
-        recog.interimResults = false;
-        recog.lang = "bn-BD"; // Set to Bangla locale
-
-        recog.onstart = () => {
-          setIsListening(true);
-        };
-
-        recog.onend = () => {
-          setIsListening(false);
-        };
-
-        recog.onerror = (event: { error: string }) => {
-          console.error("Speech recognition error:", event.error);
-          setIsListening(false);
-        };
-
-        recog.onresult = (event: { results: Array<Array<{ transcript: string }>> }) => {
-          const transcript = event.results[0][0].transcript;
-          if (transcript) {
-            setInput(transcript);
-            // Automatically submit the transcribed message if Auto-Send is enabled
-            if (autoSendVoiceRef.current && handleSendRef.current) {
-              handleSendRef.current(undefined, transcript);
-            }
-          }
-        };
-
-        setRecognition(recog);
-      }
-    }
-  }, []);
+  // Speech Recognition hook removed to initialize it dynamically on user click.
+  // This satisfies mobile browser gesture trust constraints (iOS/Android).
 
   const handleSend = async (e?: React.FormEvent, customText?: string) => {
     if (e) e.preventDefault();
@@ -215,21 +190,91 @@ export default function Home() {
   autoSendVoiceRef.current = autoSendVoice;
 
   const toggleListening = () => {
-    if (!recognition) {
-      alert(
-        "দুঃখিত, আপনার ব্রাউজারে ভয়েস ইনপুট সমর্থিত নয়। অনুগ্রহ করে Google Chrome ব্যবহার করুন।"
-      );
+    setError(null);
+
+    if (isListening) {
+      if (recognition) {
+        try {
+          recognition.stop();
+        } catch (err) {
+          console.error("Failed to stop recognition:", err);
+        }
+      }
+      setIsListening(false);
       return;
     }
 
-    if (isListening) {
-      recognition.stop();
-    } else {
-      setError(null);
+    // Initialize Speech Recognition dynamically on user click to ensure mobile trust
+    if (typeof window !== "undefined") {
+      const SpeechRecognition =
+        window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      if (!SpeechRecognition) {
+        alert(
+          "দুঃখিত, আপনার ব্রাউজারে ভয়েস ইনপুট সমর্থিত নয়। অনুগ্রহ করে Google Chrome বা Safari ব্যবহার করুন।"
+        );
+        return;
+      }
+
       try {
-        recognition.start();
+        const recog = new SpeechRecognition();
+        recog.continuous = false;
+        recog.interimResults = false;
+        recog.lang = "bn-BD";
+
+        recog.onstart = () => {
+          setIsListening(true);
+        };
+
+        recog.onend = () => {
+          setIsListening(false);
+        };
+
+        recog.onerror = (event: { error: string }) => {
+          console.error("Speech recognition error:", event.error);
+          setIsListening(false);
+          
+          if (event.error === "not-allowed") {
+            setError("ভয়েস ইনপুট ত্রুটি: মাইক্রোফোন অনুমতি দেওয়া হয়নি (Permission denied). অনুগ্রহ করে ব্রাউজার সেটিংস থেকে অনুমতি দিন।");
+          } else if (event.error === "service-not-allowed") {
+            setError("ভয়েস ইনপুট ত্রুটি: স্পিচ সার্ভিস অনুমতি দেয়নি। অনুগ্রহ করে আপনার Google App (Android) বা Safari (iOS) মাইক্রোফোন পারমিশন চেক করুন।");
+          } else if (event.error === "no-speech") {
+            console.log("No speech detected.");
+          } else {
+            setError(`ভয়েস ইনপুট ত্রুটি: ${event.error}`);
+          }
+        };
+
+        recog.onresult = (event: SpeechRecognitionEvent) => {
+          let interimTranscript = "";
+          let finalTranscript = "";
+
+          for (let i = event.resultIndex; i < event.results.length; ++i) {
+            if (event.results[i].isFinal) {
+              finalTranscript += event.results[i][0].transcript;
+            } else {
+              interimTranscript += event.results[i][0].transcript;
+            }
+          }
+
+          const transcript = (finalTranscript || interimTranscript).trim();
+          if (transcript) {
+            setInput(transcript);
+            if (autoSendVoiceRef.current && handleSendRef.current) {
+              handleSendRef.current(undefined, transcript);
+            }
+          }
+        };
+
+        setRecognition(recog);
+        recog.start();
       } catch (err) {
         console.error("Failed to start speech recognition:", err);
+        setError(
+          err instanceof Error
+            ? `ভয়েস চালু করা যায়নি: ${err.message}`
+            : "ভয়েস চালু করা যায়নি।"
+        );
       }
     }
   };
@@ -300,7 +345,7 @@ export default function Home() {
   };
 
   return (
-    <div className="relative flex flex-col h-screen overflow-hidden bg-slate-950">
+    <div className="relative flex flex-col h-[100dvh] overflow-hidden bg-slate-950">
       {/* Background Glow effects */}
       <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-900/10 blur-[120px] pointer-events-none" />
       <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-purple-900/10 blur-[120px] pointer-events-none" />
@@ -549,11 +594,23 @@ export default function Home() {
       </main>
 
       {/* Input Form Footer */}
-      <footer className="sticky bottom-0 z-40 w-full px-4 pb-6 pt-2 bg-gradient-to-t from-slate-950 via-slate-950 to-transparent">
-        <form
-          onSubmit={handleSend}
-          className="max-w-3xl mx-auto flex gap-2 items-center"
-        >
+      <footer className="sticky bottom-0 z-40 w-full px-4 pb-3 md:pb-6 pt-2 bg-gradient-to-t from-slate-950 via-slate-950 to-transparent">
+        <div className="max-w-3xl mx-auto">
+          {/* Smartphone-centric active recording overlay waves */}
+          {isListening && (
+            <div className="flex items-center justify-center gap-1.5 py-2.5 mb-2.5 bg-red-500/10 border border-red-500/20 rounded-xl">
+              <span className="w-1 h-3 bg-red-400 rounded-full animate-bounce [animation-delay:-0.4s]" />
+              <span className="w-1 h-5 bg-red-500 rounded-full animate-bounce [animation-delay:-0.2s]" />
+              <span className="w-1 h-4 bg-red-400 rounded-full animate-bounce [animation-delay:-0.3s]" />
+              <span className="w-1 h-6 bg-red-500 rounded-full animate-bounce [animation-delay:-0.1s]" />
+              <span className="w-1 h-3 bg-red-400 rounded-full animate-bounce" />
+              <span className="text-xs font-semibold text-red-300 ml-1.5 animate-pulse">আমি শুনছি, বলুন...</span>
+            </div>
+          )}
+          <form
+            onSubmit={handleSend}
+            className="flex gap-2 items-center"
+          >
           {/* Voice input mic toggle */}
           <button
             type="button"
@@ -601,7 +658,8 @@ export default function Home() {
           >
             <Send className="w-5 h-5" />
           </button>
-        </form>
+          </form>
+        </div>
       </footer>
     </div>
   );

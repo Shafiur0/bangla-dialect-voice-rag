@@ -18,6 +18,13 @@ export const metadata: Metadata = {
   description: "একটি চ্যাট ইন্টারফেস যা স্ট্যান্ডার্ড বাংলা এবং বিভিন্ন আঞ্চলিক উপভাষা বুঝতে ও কথা বলতে পারে।",
 };
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
